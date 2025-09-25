@@ -25,7 +25,7 @@ permissions:
 jobs:
 
   codestyle:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Setup Rust Toolchain
@@ -33,7 +33,7 @@ jobs:
       - run: cargo fmt --all -- --check
 
   lint:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Setup Rust Toolchain
@@ -41,15 +41,16 @@ jobs:
       - run: cargo clippy --all-targets --all-features -- -D warnings
 
   benchmark-lint:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Setup Rust Toolchain
         uses: ./.github/actions/setup-builder
-      - run: cd sqlparser_bench && cargo clippy --all-targets --all-features -- -D warnings
+      - run: cd sqlparser_bench && cargo clippy --all-targets --all-features -- 
+          -D warnings
 
   compile:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Setup Rust Toolchain
@@ -57,17 +58,18 @@ jobs:
       - run: cargo check --all-targets --all-features
 
   docs:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     env:
       RUSTDOCFLAGS: "-Dwarnings"
     steps:
       - uses: actions/checkout@v4
       - name: Setup Rust Toolchain
         uses: ./.github/actions/setup-builder
-      - run: cargo doc --document-private-items --no-deps --workspace --all-features
+      - run: cargo doc --document-private-items --no-deps --workspace 
+          --all-features
 
   compile-no-std:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Setup Rust Toolchain
@@ -80,16 +82,16 @@ jobs:
     strategy:
       matrix:
         rust: [stable, beta, nightly]
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
-    - name: Checkout
-      uses: actions/checkout@v4
-    - name: Setup Rust Toolchain
-      uses: ./.github/actions/setup-builder
-      with:
-        rust-version: ${{ matrix.rust }}
-    - uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
-    - name: Install Tarpaulin
-      run: cargo install cargo-tarpaulin
-    - name: Test
-      run: cargo test --all-features
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Rust Toolchain
+        uses: ./.github/actions/setup-builder
+        with:
+          rust-version: ${{ matrix.rust }}
+      - uses: Swatinem/rust-cache@9d47c6ad4b02e050fd481d890b2ea34778fd09d6 # v2.7.8
+      - name: Install Tarpaulin
+        run: cargo install cargo-tarpaulin
+      - name: Test
+        run: cargo test --all-features
